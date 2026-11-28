@@ -1,7 +1,8 @@
 import User from "../models/user.model.js";
 import extend from "lodash/extend.js";
-import errorHandler from "./error.controller.js";
+import errorHandler from "../helpers/dbErrorHandler.js";
 const create = async (req, res) => {
+  delete req.body.role;
   const user = new User(req.body);
   try {
     await user.save();
@@ -16,7 +17,7 @@ const create = async (req, res) => {
 };
 const list = async (req, res) => {
   try {
-    let users = await User.find().select("name email updated created");
+    let users = await User.find().select("name email role updated created");
     res.json(users);
   } catch (err) {
     return res.status(400).json({
@@ -46,6 +47,7 @@ const read = (req, res) => {
 };
 const update = async (req, res) => {
   try {
+    delete req.body.role;
     let user = req.profile;
     user = extend(user, req.body);
     user.updated = Date.now();
@@ -86,5 +88,26 @@ const removeAll = async (req, res) => {
     });
   }
 };
-export default { create, userByID, read, list, remove, update, removeAll };
+
+// Only lets the Admin through. Always put it AFTER authCtrl.requireSignin in the routes.
+// Differs from the slide: the slide checks req.profile.admin, but our field is "role",
+// and req.profile only exists on /api/users/:userId routes. So we find the signed-in
+// user from the token (req.auth._id) and check their role instead.
+const isAdmin = async (req, res, next) => {
+  try {
+    const user = await User.findById(req.auth._id);
+    const isAdmin = user && user.role === "Admin";
+    if (!isAdmin) {
+      return res.status(403).json({
+        error: "User is not an Admin",
+      });
+    }
+    next();
+  } catch (err) {
+    return res.status(400).json({
+      error: "Could not check user role",
+    });
+  }
+};
+export default { create, userByID, read, list, remove, update, removeAll, isAdmin };
 

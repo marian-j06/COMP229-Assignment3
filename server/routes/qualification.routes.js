@@ -1,5 +1,7 @@
 import express from "express";
 import qualificationCtrl from "../controllers/qualification.controller.js";
+import authCtrl from "../controllers/auth.controller.js";
+import userCtrl from "../controllers/user.controller.js";
 
 const router = express.Router();
 
@@ -7,15 +9,15 @@ const router = express.Router();
 router
   .route("/api/qualifications")
   .get(qualificationCtrl.list)
-  .post(qualificationCtrl.create)
-  .delete(qualificationCtrl.removeAll);
+  .post(authCtrl.requireSignin, userCtrl.isAdmin, qualificationCtrl.create)
+  .delete(authCtrl.requireSignin, userCtrl.isAdmin, qualificationCtrl.removeAll);
 
 // /api/qualifications/:qualificationId -> get by id, update by id, remove by id
 router
   .route("/api/qualifications/:qualificationId")
   .get(qualificationCtrl.read)
-  .put(qualificationCtrl.update)
-  .delete(qualificationCtrl.remove);
+  .put(authCtrl.requireSignin, userCtrl.isAdmin, qualificationCtrl.update)
+  .delete(authCtrl.requireSignin, userCtrl.isAdmin, qualificationCtrl.remove);
 
 // Whenever a URL has :qualificationId, run qualificationByID first
 router.param("qualificationId", qualificationCtrl.qualificationByID);

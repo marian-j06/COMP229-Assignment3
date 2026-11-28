@@ -1,0 +1,137 @@
+import React, { useState } from "react";
+import {
+  Card,
+  CardContent,
+  Typography,
+  TextField,
+  CardActions,
+  Button,
+  Dialog,
+  DialogTitle,
+  DialogContent,
+  DialogContentText,
+  DialogActions,
+} from "@mui/material";
+import { Link } from "react-router-dom";
+import { create } from "./api-user";
+
+export default function Signup() {
+  // State: stores what the user types and any error
+  const [values, setValues] = useState({
+    name: "",
+    password: "",
+    email: "",
+    error: "",
+  });
+
+  // Controls the "account created" popup (true = show it)
+  const [open, setOpen] = useState(false);
+
+  // Updates the state every time the user types
+  const handleChange = (name) => (event) => {
+    setValues({ ...values, [name]: event.target.value });
+  };
+
+  // Closes the popup
+  const handleClose = () => {
+    setOpen(false);
+  };
+
+  // Runs when Submit is clicked - sends the new user to the backend
+  const clickSubmit = () => {
+    const user = {
+      name: values.name || undefined,
+      email: values.email || undefined,
+      password: values.password || undefined,
+    };
+    create(user).then((data) => {
+      if (data.error) {
+        setValues({ ...values, error: data.error });
+      } else {
+        setOpen(true);
+      }
+    });
+  };
+
+  return (
+    <div>
+      <Card
+        sx={{
+          maxWidth: 400,
+          margin: "0 auto",
+          mt: 3,
+          p: 2,
+          textAlign: "center",
+        }}
+      >
+        <CardContent>
+          <Typography variant="h6" sx={{ fontSize: 18 }}>
+            Sign Up
+          </Typography>
+          <TextField
+            id="name"
+            label="Name"
+            sx={{ width: "100%", mb: 2 }}
+            value={values.name}
+            onChange={handleChange("name")}
+            margin="normal"
+          />
+          <TextField
+            id="email"
+            label="Email"
+            sx={{ width: "100%", mb: 2 }}
+            value={values.email}
+            onChange={handleChange("email")}
+            margin="normal"
+          />
+          <TextField
+            id="password"
+            label="Password"
+            sx={{ width: "100%", mb: 2 }}
+            value={values.password}
+            onChange={handleChange("password")}
+            type="password"
+            margin="normal"
+          />
+          {values.error && (
+            <Typography color="error" sx={{ mt: 1 }}>
+              {values.error}
+            </Typography>
+          )}
+        </CardContent>
+        <CardActions>
+          <Button
+            color="primary"
+            variant="contained"
+            onClick={clickSubmit}
+            sx={{ margin: "0 auto", mb: 2 }}
+          >
+            Submit
+          </Button>
+        </CardActions>
+      </Card>
+
+      {/* Popup shown after the account is created */}
+      <Dialog open={open} onClose={handleClose}>
+        <DialogTitle>New Account</DialogTitle>
+        <DialogContent>
+          <DialogContentText>
+            New account successfully created.
+          </DialogContentText>
+        </DialogContent>
+        <DialogActions>
+          <Link to="/signin">
+            <Button
+              color="primary"
+              autoFocus
+              variant="contained"
+              onClick={handleClose}
+            >
+              Sign In
+            </Button>
+          </Link>
+        </DialogActions>
+      </Dialog>
+    </div>
+  );
+}

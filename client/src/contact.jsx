@@ -3,6 +3,9 @@
 
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
+// NEW: useState for state management, and create() to save the message in the database
+import { useState } from 'react';
+import { create } from '../contact/api-contact.js';
 
 // List of contact details shown in the panel.
 // Items with an "href" are clickable links.
@@ -27,26 +30,49 @@ export default function Contact() {
     // useNavigate gives us a function to send the user to another page
     const navigate = useNavigate();
 
+    // NEW: state - stores everything the user types in the form
+    const [values, setValues] = useState({
+        firstname: '',
+        lastname: '',
+        contactNumber: '',
+        email: '',
+        message: '',
+        error: '',
+    });
+
+    // NEW: updates the state every time the user types
+    const handleChange = (name) => (event) => {
+        setValues({ ...values, [name]: event.target.value });
+    };
+
     // Runs when the user clicks "Send Message"
     function handleSubmit(event) {
         event.preventDefault(); // stop the browser from reloading the page
 
-        // Read what the user typed, using each input's "name"
-        const form = event.target;
+        // NEW: get what the user typed from the state
         const contactInfo = {
-            firstName: form.firstName.value,
-            lastName: form.lastName.value,
-            phone: form.phone.value,
-            email: form.email.value,
-            message: form.message.value,
+            firstname: values.firstname,
+            lastname: values.lastname,
+            contactNumber: values.contactNumber,
+            email: values.email,
+            message: values.message,
         };
 
         // Capture the submitted information (visible in the browser console)
         console.log('Contact form submitted:', contactInfo);
-        alert('Thank you, ' + contactInfo.firstName + '! Your message has been received.');
 
-        // Redirect back to the Home page (required by the assignment)
-        navigate('/');
+        // NEW: send the message to the backend so it is saved in MongoDB
+        create(contactInfo).then((data) => {
+            if (data.error) {
+                // NEW: show the error under the form
+                setValues({ ...values, error: data.error });
+            } else {
+                alert('Thank you, ' + contactInfo.firstname + '! Your message has been received.');
+
+                // Redirect back to the Home page (required by the assignment)
+                navigate('/');
+            }
+        });
     }
 
     return (
@@ -87,36 +113,40 @@ export default function Contact() {
             </div>
 
             {/* Contact form */}
+            {/* NEW: each input shows the value from state and updates state when typed in */}
             <form className="contact-form" onSubmit={handleSubmit}>
                 <h3 className="contact-panel-title">Send Me a Message</h3>
 
                 {/* First and last name side by side */}
                 <div className="form-row">
                     <div className="form-field">
-                        <label htmlFor="firstName">First Name</label>
-                        <input id="firstName" name="firstName" type="text" required />
+                        <label htmlFor="firstname">First Name</label>
+                        <input id="firstname" name="firstname" type="text" value={values.firstname} onChange={handleChange('firstname')} required />
                     </div>
 
                     <div className="form-field">
-                        <label htmlFor="lastName">Last Name</label>
-                        <input id="lastName" name="lastName" type="text" required />
+                        <label htmlFor="lastname">Last Name</label>
+                        <input id="lastname" name="lastname" type="text" value={values.lastname} onChange={handleChange('lastname')} required />
                     </div>
                 </div>
 
                 <div className="form-field">
-                    <label htmlFor="phone">Contact Number</label>
-                    <input id="phone" name="phone" type="tel" />
+                    <label htmlFor="contactNumber">Contact Number</label>
+                    <input id="contactNumber" name="contactNumber" type="tel" value={values.contactNumber} onChange={handleChange('contactNumber')} />
                 </div>
 
                 <div className="form-field">
                     <label htmlFor="email">Email Address</label>
-                    <input id="email" name="email" type="email" required />
+                    <input id="email" name="email" type="email" value={values.email} onChange={handleChange('email')} required />
                 </div>
 
                 <div className="form-field">
                     <label htmlFor="message">Message</label>
-                    <textarea id="message" name="message" rows="5" required />
+                    <textarea id="message" name="message" rows="5" value={values.message} onChange={handleChange('message')} required />
                 </div>
+
+                {/* NEW: shows an error if saving failed */}
+                {values.error && <p style={{ color: 'red' }}>{values.error}</p>}
 
                 <button type="submit" className="btn btn-primary">Send Message</button>
             </form>

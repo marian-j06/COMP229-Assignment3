@@ -18,6 +18,15 @@ const ContactSchema = new mongoose.Schema({
     match: [/.+\@.+\..+/, "Please fill a valid email address"],
     required: "Email is required",
   },
+  // Assignment 3 - extra fields from the contact form
+  contactNumber: {
+    type: String,
+    trim: true,
+  },
+  message: {
+    type: String,
+    trim: true,
+  },
 });
 
 // "Contact" model -> Mongoose uses the "contacts" collection

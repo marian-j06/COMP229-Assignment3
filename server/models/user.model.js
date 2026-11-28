@@ -13,6 +13,9 @@ const UserSchema = new mongoose.Schema({
     match: [/.+\@.+\..+/, "Please fill a valid email address"],
     required: "Email is required",
   },
+  // User role - every new account is "user".
+  // The Admin is hardcoded by editing the role in MongoDB Atlas.
+  role: { type: String, enum: ["user", "Admin"], default: "user" },
   created: {
     type: Date,
     default: Date.now,
@@ -32,7 +35,6 @@ UserSchema.virtual("password")
     this._password = password;
     this.salt = this.makeSalt();
     this.hashed_password = this.encryptPassword(password);
-    //this.hashed_password = password;
   })
   .get(function () {
     return this._password;
@@ -67,4 +69,3 @@ UserSchema.methods = {
 };
 
 export default mongoose.model("User", UserSchema);
-

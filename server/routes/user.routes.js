@@ -11,7 +11,7 @@ router
   .route("/api/users")
   .get(userCtrl.list)
   .post(userCtrl.create)
-  .delete(authCtrl.requireSignin, userCtrl.removeAll);
+  .delete(authCtrl.requireSignin, userCtrl.isAdmin, userCtrl.removeAll);
 
 // /api/users/:userId - PROTECTED ROUTES
 // GET requires a valid token (signed in)
